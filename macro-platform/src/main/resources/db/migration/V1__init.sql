@@ -1,0 +1,3 @@
+-- Flyway initial migration - schema will be added in subsequent migrations
+-- Modular Monolith table prefixes: dc_ (Data Collection), md_ (Market Data),
+-- ai_ (AI Analysis), rp_ (Report), us_ (User), nc_ (Calendar/Notification)
