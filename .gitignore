@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+.next/
+
+# Build
+*.class
+*.jar
+build/
+target/
+.gradle/
+
+# IDE
+.idea/
+*.imr
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.local
+
+# Logs
+*.log
