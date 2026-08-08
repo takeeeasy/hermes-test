@@ -6,10 +6,10 @@ type SidebarProps = {
 };
 
 const navItems = [
-  { href: "/", label: "Dashboard", icon: "📊" },
-  { href: "/macros", label: "매크로 실행", icon: "⚡" },
-  { href: "/history", label: "작업 기록", icon: "📋" },
-  { href: "/settings", label: "설정", icon: "⚙️" },
+  { href: "/", label: "대시보드", icon: "📈" },
+  { href: "/indicators/SPREAD_10Y_2Y", label: "금리/통화", icon: "🏦" },
+  { href: "/indicators/DXY", label: "환율/원자재", icon: "💱" },
+  { href: "/indicators/CPI", label: "거시경제", icon: "📊" },
 ];
 
 export default function Sidebar({ isOpen, onClose }: SidebarProps) {
