@@ -200,22 +200,125 @@ Ubuntu VPS + Docker + PostgreSQL + Hermes + GitHub
 
 ---
 
-## 10. 데이터 소스 API
+## 10. 데이터 소스 API 전략
 
-| API | 데이터 범위 | 무료/유료 | 비고 |
-|-----|------------|----------|------|
-| FRED | 금리, M2, GDP, CPI 등 | 무료 (API 키) | 미국 연준 공식 |
-| Treasury.gov | 국채금리 | 무료 | 미국 재무부 공식 |
-| BLS | 고용, CPI | 무료 | 노동통계국 |
-| BEA | GDP, PCE | 무료 | 경제분석국 |
-| Alpha Vantage | 주식, 환율, 원자재 | 무료 tier | rate limit |
-| Yahoo Finance | 시장 데이터 | 무료 (비공식) | |
-| Polygon | 주식, 환율 | 무료 tier | |
-| Twelve Data | 주식, 환율, 원자재 | 무료 tier | |
+### 핵심 원칙
+
+API를 무작정 많이 붙이기보다, **공식 데이터 소스를 중심으로 6~8개 정도로 시작**한다.
+이 서비스의 핵심은 "경제 데이터를 많이 모으는 것"이 아니라,
+**FRED + Fed + Treasury + BLS + BEA 등의 공식 데이터를 하나의 정규화된 DB에 모아서 AI가 서로 연결해서 해석할 수 있게 만드는 것**이다.
+
+### API 상세
+
+#### 1. FRED (1순위 — 핵심 데이터 허브)
+
+거의 핵심 데이터 허브로 사용.
+
+**가져올 수 있는 데이터:**
+- 미국 10Y / 2Y 금리, 장단기 금리차
+- M2, Fed Funds Rate
+- RRP, Reserve Balances
+- Fed Balance Sheet 관련 지표
+- 달러 인덱스, USD/JPY 등
+- CPI/PCE 등 일부 경제지표
+- 다양한 경기지표
+
+**API 방식:** Series observation API로 시계열 값 조회, 검색 API로 series 검색
+
+#### 2. Federal Reserve API / H.4.1
+
+RRP와 Reserve Balances를 정확하게 관리할 때 중요.
+
+**H.4.1 데이터:**
+- Reserve Balances, Fed Balance Sheet
+- Reserve Bank Credit, Treasury securities
+- 기타 Fed 자산/부채
+
+**운영 방침:** 처음에는 FRED를 우선 사용하고, 원천 데이터가 필요한 항목만 Fed 직접 수집
+
+#### 3. U.S. Treasury / Fiscal Data API
+
+TGA + RRP + Reserve Balances + Liquidity 분석에 필요.
+
+**데이터:**
+- Treasury 금리, 국채 발행/잔액
+- Treasury General Account (TGA)
+- 미국 정부 부채, 재정 데이터
+
+#### 4. BLS API (노동/물가)
+
+미국 노동/물가 데이터 담당. 공개 API.
+
+**데이터:** CPI, PPI, 실업률, 고용, 임금, Employment
+
+#### 5. BEA API (PCE/GDP)
+
+PCE와 GDP 때문에 필요.
+
+**데이터:** PCE, Core PCE, GDP, Personal Income, Personal Spending, Corporate Profits, GDI
+
+#### 6. EIA API (에너지)
+
+에너지 가격/생산 데이터.
+
+**데이터:** WTI, Brent, 원유 재고, 휘발유, 천연가스, 석유 생산량
+
+#### 7. 금융시장 가격 API
+
+FRED만으로는 부족한 시장 가격 데이터. **시장 데이터 전문 API 1개 선택.**
+
+**필요 데이터:**
+- 원자재: Gold, Silver, Copper, WTI, Brent
+- 환율: DXY, USD/KRW, USD/JPY
+- 사용자 지정 종목: AAPL, NVDA, MSFT, TSLA 등
+- 현재가, 과거가, 거래량, 시가총액, 실적 발표일
+
+**후보:** Polygon, Alpha Vantage, Twelve Data, Finnhub (하나 선택)
+
+#### 8. 경제 일정 / Earnings Calendar
+
+- 경제지표 발표일: FRED release dates API 활용
+- 기업 실적 발표일: 별도 금융 데이터 API
+
+### 데이터 수집 구조
+
+```
+                Data Collector
+                      │
+       ┌──────────────┼──────────────┐
+       ↓              ↓              ↓
+     FRED            Fed          Treasury
+       │              │              │
+       ├──────────────┼──────────────┤
+       ↓
+      BLS → BEA → EIA
+       ↓
+ Market Data API
+       ↓
+   PostgreSQL
+```
+
+**Spring Adapter:** FredCollector, FedCollector, TreasuryCollector, BlsCollector, BeaCollector, EiaCollector, MarketDataCollector
+
+### MVP 티어 전략
+
+| 티어 | API | 비고 |
+|------|-----|------|
+| Tier 1 (필수) | FRED + BLS + BEA + Treasury | MVP에서 반드시 |
+| Tier 2 (시장) | Market Data API 1개 | Polygon 등 비교 후 선택 |
+| Tier 3 (에너지) | EIA | 국제유가 필요시 |
+| Tier 4 (확장) | Earnings / 뉴스 / 기타 | 이후 확장 |
+
+### 핵심 설계 과제
+
+API 자체보다 **`EconomicData`를 어떻게 표준화해서 저장할 것인지**가 가장 중요한 설계 문제.
+
+예: AI가 "최근 유동성 환경이 위험자산에 우호적인가?" → M2 + RRP + Reserve Balances + TGA + Fed Balance Sheet + 10Y + DXY + Oil 한꺼번에 조회 분석
 
 ---
 
 ## 11. 프로젝트 구조
+
 
 ```
 /workspace/coder/fed-service/
