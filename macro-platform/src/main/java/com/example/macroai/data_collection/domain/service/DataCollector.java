@@ -7,4 +7,12 @@ import java.util.List;
 public interface DataCollector {
 
     List<EconomicIndicator> collect(String seriesId, LocalDate startDate, LocalDate endDate);
+
+    default String getSourceCode() {
+        return "UNKNOWN";
+    }
+
+    default List<String> getDefaultSeries() {
+        return List.of();
+    }
 }

@@ -24,6 +24,17 @@ fred:
   api-key: ${FRED_API_KEY:}
   base-url: https://api.stlouisfed.org/fred
 
+bls:
+  api-key: ${BLS_API_KEY:dummy}
+  base-url: https://api.bls.gov/publicAPI/v2
+
+bea:
+  api-key: ${BEA_API_KEY:dummy}
+  base-url: https://apps.bea.gov/api/data
+
+treasury:
+  base-url: https://api.fiscaldata.treasury.gov/services/api/fiscal_service
+
 collection:
   schedule: "0 0 6 * * ?"
 

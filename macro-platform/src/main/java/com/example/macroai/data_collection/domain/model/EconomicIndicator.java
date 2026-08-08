@@ -49,6 +49,9 @@ public class EconomicIndicator {
     @Column(name = "collected_at", nullable = false)
     private LocalDateTime collectedAt;
 
+    @Column(name = "raw_payload", columnDefinition = "jsonb")
+    private String rawPayload;
+
     public EconomicIndicator() {
     }
 
@@ -145,5 +148,13 @@ public class EconomicIndicator {
 
     public void setCollectedAt(LocalDateTime collectedAt) {
         this.collectedAt = collectedAt;
+    }
+
+    public String getRawPayload() {
+        return rawPayload;
+    }
+
+    public void setRawPayload(String rawPayload) {
+        this.rawPayload = rawPayload;
     }
 }

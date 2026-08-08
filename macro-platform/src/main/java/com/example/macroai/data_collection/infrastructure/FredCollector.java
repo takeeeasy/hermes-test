@@ -2,6 +2,8 @@ package com.example.macroai.data_collection.infrastructure;
 
 import com.example.macroai.data_collection.domain.model.EconomicIndicator;
 import com.example.macroai.data_collection.domain.service.DataCollector;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -17,6 +19,7 @@ import org.springframework.web.client.RestClient;
 public class FredCollector implements DataCollector {
 
     private static final Logger log = LoggerFactory.getLogger(FredCollector.class);
+    private static final ObjectMapper objectMapper = new ObjectMapper();
 
     private final RestClient restClient;
     private final String apiKey;
@@ -28,6 +31,16 @@ public class FredCollector implements DataCollector {
         this.restClient = restClientBuilder.build();
         this.apiKey = apiKey;
         this.baseUrl = baseUrl;
+    }
+
+    @Override
+    public String getSourceCode() {
+        return "FRED";
+    }
+
+    @Override
+    public List<String> getDefaultSeries() {
+        return List.of("DGS10", "DGS2", "M2SL", "FEDFUNDS", "CPIAUCSL", "PCEPI");
     }
 
     @Override
@@ -63,12 +76,22 @@ public class FredCollector implements DataCollector {
                 indicator.setSeasonallyAdjusted(false);
                 indicator.setSource("FRED");
                 indicator.setCollectedAt(LocalDateTime.now());
+                indicator.setRawPayload(toJson(observation));
                 indicators.add(indicator);
             }
             return indicators;
         } catch (Exception e) {
             log.error("Failed to collect FRED data for series {}", seriesId, e);
             return List.of();
+        }
+    }
+
+    private String toJson(Object value) {
+        try {
+            return objectMapper.writeValueAsString(value);
+        } catch (JsonProcessingException e) {
+            log.warn("Failed to serialize FRED observation", e);
+            return null;
         }
     }
 

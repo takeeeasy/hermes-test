@@ -30,8 +30,17 @@ import org.springframework.test.context.TestPropertySource;
 })
 class DataCollectionServiceTest {
 
-    @MockBean
+    @MockBean(name = "fredCollector")
     private DataCollector dataCollector;
+
+    @MockBean(name = "blsCollector")
+    private DataCollector blsCollector;
+
+    @MockBean(name = "beaCollector")
+    private DataCollector beaCollector;
+
+    @MockBean(name = "treasuryCollector")
+    private DataCollector treasuryCollector;
 
     @Autowired
     private DataCollectionService dataCollectionService;

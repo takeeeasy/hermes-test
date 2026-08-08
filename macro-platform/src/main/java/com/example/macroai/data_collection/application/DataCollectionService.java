@@ -15,11 +15,11 @@ public class DataCollectionService {
         "GDP", "CPIAUCSL", "PCEPI", "M2SL", "FEDFUNDS", "GS10");
     private static final int LAST_DAYS = 90;
 
-    private final DataCollector dataCollector;
+    private final List<DataCollector> dataCollectors;
     private final EconomicIndicatorRepository repository;
 
-    public DataCollectionService(DataCollector dataCollector, EconomicIndicatorRepository repository) {
-        this.dataCollector = dataCollector;
+    public DataCollectionService(List<DataCollector> dataCollectors, EconomicIndicatorRepository repository) {
+        this.dataCollectors = dataCollectors;
         this.repository = repository;
     }
 
@@ -28,14 +28,20 @@ public class DataCollectionService {
         LocalDate endDate = LocalDate.now();
         LocalDate startDate = endDate.minusDays(LAST_DAYS);
 
-        for (String seriesId : SERIES) {
-            List<EconomicIndicator> indicators = dataCollector.collect(seriesId, startDate, endDate);
-            List<EconomicIndicator> newIndicators = indicators.stream()
-                .filter(indicator -> !repository.existsBySeriesIdAndObservationDate(
-                    indicator.getSeriesId(), indicator.getObservationDate()))
-                .toList();
-            if (!newIndicators.isEmpty()) {
-                repository.saveAll(newIndicators);
+        for (DataCollector dataCollector : dataCollectors) {
+            List<String> seriesIds = dataCollector.getDefaultSeries();
+            if (seriesIds == null || seriesIds.isEmpty()) {
+                seriesIds = SERIES;
+            }
+            for (String seriesId : seriesIds) {
+                List<EconomicIndicator> indicators = dataCollector.collect(seriesId, startDate, endDate);
+                List<EconomicIndicator> newIndicators = indicators.stream()
+                    .filter(indicator -> !repository.existsBySeriesIdAndObservationDate(
+                        indicator.getSeriesId(), indicator.getObservationDate()))
+                    .toList();
+                if (!newIndicators.isEmpty()) {
+                    repository.saveAll(newIndicators);
+                }
             }
         }
     }
