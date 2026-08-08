@@ -20,13 +20,6 @@ spring:
     baseline-on-migrate: true
     locations: classpath:db/migration
 
-fred:
-  api-key: ${FRED_API_KEY:}
-  base-url: https://api.stlouisfed.org/fred
-
-collection:
-  schedule: "0 0 6 * * ?"
-
 management:
   endpoints:
     web:
