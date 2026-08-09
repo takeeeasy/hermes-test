@@ -36,6 +36,7 @@ class MacroAiApplicationTests {
         mockMvc.perform(get("/health"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.status").value("UP"))
-            .andExpect(jsonPath("$.service").value("macro-ai"));
+            .andExpect(jsonPath("$.timestamp").exists())
+            .andExpect(jsonPath("$.version").value("0.0.1-SNAPSHOT"));
     }
 }

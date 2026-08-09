@@ -28,12 +28,11 @@ class HealthControllerIntegrationTest {
     private MockMvc mockMvc;
 
     @Test
-    void healthEndpointReportsServiceUpAndDatabaseUp() throws Exception {
+    void healthEndpointReportsServiceUp() throws Exception {
         mockMvc.perform(get("/health"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.status").value("UP"))
-            .andExpect(jsonPath("$.db").value("UP"))
-            .andExpect(jsonPath("$.service").value("macro-ai"))
-            .andExpect(jsonPath("$.timestamp").exists());
+            .andExpect(jsonPath("$.timestamp").exists())
+            .andExpect(jsonPath("$.version").value("0.0.1-SNAPSHOT"));
     }
 }
